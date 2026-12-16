@@ -1,182 +1,132 @@
 <!DOCTYPE html>
-<html lang="en">
-
+<html lang="fr">
 <head>
-  <meta charset="UTF-8" />
-  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <script src="https://cdn.tailwindcss.com/"></script>
-  <script src="../cdn.jsdelivr.net/npm/vue%402.6.12/dist/vue.js"></script>
-  <title>StatiCartes</title>
-
-  <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" condixt="#000000" />
-  <style>body{background-image:url("quantumbg.png");}</style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StatiCartes – Observatoire des choix de cartes</title>
+<meta name="theme-color" content="#12355b">
+<link rel="manifest" href="manifest.json">
+<style>
+:root{color-scheme:light dark;--fond:#f3f6f8;--bloc:#fff;--texte:#17222d;--doux:#5b6b79;--trait:#d5dee5;--marine:#12355b;--accent:#1c6e8c;--barre:#b9cdd8;--rouge:#c4001a}
+@media(prefers-color-scheme:dark){:root{--fond:#0f171f;--bloc:#17222d;--texte:#e8eef3;--doux:#9badbc;--trait:#2c3b49;--marine:#1d4a7a;--accent:#5fb6d4;--barre:#3a5366;--rouge:#ff6b6b}}
+*{box-sizing:border-box;margin:0}
+body{font:16px/1.55 system-ui,sans-serif;background:var(--fond);color:var(--texte)}
+header{background:var(--marine);color:#fff;padding:14px 20px}
+header div,main,footer{max-width:640px;margin:auto}
+header b{font-size:1.35rem}
+header span{display:block;font-size:.85rem;opacity:.8}
+main{padding:24px 16px}
+h1{font:600 1.7rem/1.25 Georgia,serif;margin-bottom:8px}
+h2{font:600 1.1rem Georgia,serif;margin-bottom:10px}
+p{margin-bottom:10px}
+.doux,footer{color:var(--doux);font-size:.85rem}
+section{background:var(--bloc);border:1px solid var(--trait);border-radius:6px;padding:18px;margin-top:16px}
+label{display:block;font-weight:600;font-size:.9rem;margin-bottom:12px}
+select,button{width:100%;height:44px;font:inherit;border-radius:4px}
+select{margin-top:4px;border:1px solid var(--trait);background:var(--bloc);color:var(--texte);padding:0 8px}
+button{border:0;background:var(--marine);color:#fff;font-weight:600;cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.taux{font:600 3rem/1.1 Georgia,serif;color:var(--accent);margin:6px 0}
+table{width:100%;border-collapse:collapse;font-size:.9rem;font-variant-numeric:tabular-nums}
+td{padding:5px 4px;border-bottom:1px solid var(--trait)}
+td:last-child{text-align:right;white-space:nowrap}
+td:nth-child(2){width:55%}
+i{display:block;height:10px;background:var(--barre)}
+.choisi{font-weight:700}
+.choisi i{background:var(--accent)}
+.rouge,select .rouge{color:var(--rouge)}
+select option:not(.rouge),select optgroup:not(.rouge){color:var(--texte)}
+footer{padding:0 16px 30px}
+</style>
 </head>
-
 <body>
-<div id="app" class="w-full h-screen flex flex-col items-center invisible">
-  <div class="w-full flex flex-col items-center z-20 px-5 md:px-0">
-    <img src="logo.png" class="w-96" alt="logo" />
+<header><div><b>StatiCartes</b><span>Observatoire des choix de cartes</span></div></header>
+<main>
+  <h1>Quelle carte, à quelle position&nbsp;?</h1>
+  <p>Nous étudions les combinaisons de cartes et de positions nommées spontanément dans un jeu de 52 cartes.</p>
+  <p class="doux">Échantillon&nbsp;: 10&nbsp;237 participants</p>
 
-    <div class="w-full max-w-md shadow-lg rounded-lg bg-white flex flex-col">
-      <p class="text-3xl text-center font-bold mt-6">Estimation de carte</p>
-      <p class="text-center text-md py-3 px-5">
-Une étude sur les combinaisons de cartes et de positions les plus couramment nommées et le pourcentage de personnes qui ont choisi cette combinaison.</p>
+  <section id="saisie">
+    <h2>Consulter la base</h2>
+    <label>Carte<select id="carte"></select></label>
+    <label>Position dans le jeu<select id="pos"></select></label>
+    <button id="ok">Consulter les résultats</button>
+  </section>
 
-      <!-- INPUTS -->
-      <div v-if="!showResult" class="flex flex-col items-center px-16">
-        <select v-model="card" class="w-full h-10 text-center mb-4 rounded-lg border">
-          <option v-for="(val, idx) in cards" :value="val">{{ cardEmojis[idx] }}</option>
-        </select>
-
-        <select v-model.number="number" class="w-full h-10 text-center mb-4 rounded-lg border">
-          <option v-for="n in 52" :value="n">{{ n }}</option>
-        </select>
-
-        <button
-          @click="calculate"
-          class="w-full h-12 mb-6 rounded-lg bg-blue-900 text-white font-bold flex items-center justify-center">
-          <img src="dice.svg" alt="" class="w-6 h-6 mr-2" />
-          Calculer
-        </button>
-      </div>
-
-      <!-- RESULT -->
-      <div v-if="showResult" class="flex flex-col items-center px-16">
-        <p class="text-xl font-bold text-center mb-3">
-          La probabilité que la carte "{{ card }}" soit choisie à la position {{ number }} est
-        </p>
-    
-
-<p class="text-3xl font-bold">
-  
-{{ (cribCard / 102.37).toFixed(3) }}%
-</p>
-
-<p class="text-center text-md py-3 px-5">
-  {{ cribCard }} personnes sur 10 237 participants ont choisi cette même combinaison.
-</p>
-
-
-        <button
-          @click="reset"
-          class="w-40 h-12 my-6 rounded-lg bg-blue-900 text-white font-bold">
-          Un autre essai ?
-        </button>
-      </div>
-    </div>
+  <div id="resultat" hidden>
+    <section aria-live="polite">
+      <h2 id="titre"></h2>
+      <div class="taux" id="taux"></div>
+      <p id="phrase"></p>
+      <p class="doux" id="ic"></p>
+    </section>
+    <section>
+      <h2>Comparaison avec les positions voisines</h2>
+      <table id="graph"></table>
+    </section>
+    <section><button id="retour">Nouvelle recherche</button></section>
   </div>
-</div>
+
+  <section>
+    <h2>Méthodologie</h2>
+    <p class="doux">Chaque participant nomme librement une carte, puis une position de 1 à 52. Les pourcentages sont rapportés à l’ensemble de l’échantillon. L’intervalle de confiance à 95&nbsp;% est calculé selon la méthode de Wilson.</p>
+  </section>
+</main>
+<footer>© StatiCartes</footer>
 
 <script>
-new Vue({
-  el: '#app',
+const N = 10237;
+const jeu = [34,22,47,33,24,46,11,25,19,12,212,43,312,28,16,15,29,313,42,211,13,18,26,310,45,413,32,23,48,35,113,411,38,110,213,311,17,210,41,14,27,44,31,39,111,412,37,112,410,36,21,49];
+const familles = [["pique","♠"],["coeur","♥\uFE0F"],["trèfle","♣"],["carreau","♦\uFE0F"]];
+const noms = ["as","deux","trois","quatre","cinq","six","sept","huit","neuf","dix","valet","dame","roi"];
+const signes = ["A","2","3","4","5","6","7","8","9","10","V","D","R"];
+const $ = id => document.getElementById(id);
+const fr = (x,d) => x.toFixed(d).replace(".",",");
 
-  data: {
-        cribPerc: "",  
-  cribCard: "",   
-    stack: [
-      "4 de trèfle","2 de coeur","7 de carreau","3 de trèfle","4 de coeur",
-      "6 de carreau","as de pique","5 de coeur","9 de pique","2 de pique",
-      "dame de coeur","3 de carreau","dame de trèfle","8 de coeur","6 de pique",
-      "5 de pique","9 de coeur","roi de trèfle","2 de carreau","valet de coeur",
-      "3 de pique","8 de pique","six de coeur","10 de trèfle","5 de carreau",
-      "roi de carreau","2 de trèfle","3 de coeur","8 de carreau","5 de trèfle",
-      "roi de pique","valet de carreau","8 de trèfle","10 de pique","roi de coeur",
-      "valet de trèfle","7 de pique","10 de coeur","as de carreau","4 de pique",
-      "7 de coeur","4 de carreau","as de trèfle","9 de trèfle","valet de pique",
-      "dame de carreau","7 de trèfle","dame de pique","10 de carreau","6 de trèfle",
-      "as de coeur","9 de carreau"
-    ],
-
-    cardEmojis: [
-      "A♠️","2♠️","3♠️","4♠️","5♠️","6♠️","7♠️","8♠️","9♠️","10♠️","J♠️","Q♠️","K♠️",
-      "A♥️","2♥️","3♥️","4♥️","5♥️","6♥️","7♥️","8♥️","9♥️","10♥️","J♥️","Q♥️","K♥️",
-      "A♣️","2♣️","3♣️","4♣️","5♣️","6♣️","7♣️","8♣️","9♣️","10♣️","J♣️","Q♣️","K♣️",
-      "A♦️","2♦️","3♦️","4♦️","5♦️","6♦️","7♦️","8♦️","9♦️","10♦️","J♦️","Q♦️","K♦️"
-    ],
-    cards: [
-      "as de pique","deux de pique","trois de pique","quatre de pique","cinq de pique","six de pique","sept de pique","huit de pique","neuf de pique","dix de pique","valet de pique","dame de pique","roi de pique",
-      "as de coeur","deux de coeur","trois de coeur","quatre de coeur","cinq de coeur","six de coeur","sept de coeur","huit de coeur","neuf de coeur","dix de coeur","valet de coeur","dame de coeur","roi de coeur",
-      "as de trèfle","deux de trèfle","trois de trèfle","quatre de trèfle","cinq de trèfle","six de trèfle","sept de trèfle","huit de trèfle","neuf de trèfle","dix de trèfle","valet de trèfle","dame de trèfle","roi de trèfle",
-      "as de carreau","deux de carreau","trois de carreau","quatre de carreau","cinq de carreau","six de carreau","sept de carreau","huit de carreau","neuf de carreau","dix de carreau","valet de carreau","dame de carreau","roi de carreau"
-    ],
-
-    card: "as de pique",
-    number: 1,
-    cutCount: 0,
-    crib: "",
-    showResult: false
-  },
-  /* ----------  METHODS  ---------- */
-  methods: {
-    calculate () {
-      const wanted = this.parseCard(this.card);
-      let cardIdx = -1;
-
-      for (let i = 0; i < 52; i++) {
-        if (this.equalCards(wanted, this.parseCard(this.stack[i]))) {
-          cardIdx = i;
-          break;
-        }
-      }
-      if (cardIdx === -1) { alert("Card not found in stack!"); return; }
-
-      const desiredIdx = this.number - 1;                       
-      const k = (cardIdx - desiredIdx + 52) % 52;               
-      this.cutCount = k;
-
-const cutCard = this.stack[(k + 51) % 52];   
-
-this.cribPerc = Math.floor(Math.random()*100).toString().padStart(2,'0');  
-this.cribCard = this.cardToCrib(cutCard);   
-
-this.showResult = true;
-
-    },
-
-    parseCard (str) {
-      const [v,,s] = str.toLowerCase().trim().split(' ');
-      const words  = {as:1,deux:2,trois:3,quatre:4,cinq:5,six:6,sept:7,
-                      huit:8,neuf:9,dix:10,valet:11,dame:12,roi:13};
-      return { value: words[v] ?? parseInt(v,10), suit: s };
-    },
-
-    equalCards (a,b){ return a.value===b.value && a.suit===b.suit; },
-
-    cardToCrib (cardStr) {
-      const {value,suit} = this.parseCard(cardStr);
-      const suitDigit = {pique:'1', coeur:'2', trèfle:'3', carreau:'4'}[suit];
-      return suitDigit + value;         
-    },
-
-    pad (n,w){ return n.toString().padStart(w,'0'); },
-    reset () { this.showResult = false; }
-  },
-
-  mounted () {
-    setTimeout(()=>document.getElementById('app').classList.remove('invisible'),100);
-  }
+familles.forEach(([f,s],i) => {
+  const g = document.createElement("optgroup");
+  g.label = f[0].toUpperCase() + f.slice(1);
+  const rouge = i % 2 ? "rouge" : "";
+  g.className = rouge;
+  noms.forEach((n,j) => {
+    const o = new Option(signes[j]+" "+s, String(i+1)+(j+1));
+    o.className = rouge;
+    g.append(o);
+  });
+  $("carte").append(g);
 });
-</script>
-<!-- phpmyvisites -->
-<a href="http://st.free.fr/" title="phpMyVisites | Open source web analytics"
-onclick="window.open(this.href);return(false);"><script type="text/javascript">
-<!--
-var a_vars = Array();
-var pagename='';
+for (let n=1; n<=52; n++) $("pos").append(new Option(n,n));
 
-var phpmyvisitesSite = 340701;
-var phpmyvisitesURL = "http://st.free.fr/phpmyvisites.php";
-//-->
-</script>
-<script language="javascript" src="http://st.free.fr/phpmyvisites.js" type="text/javascript"></script>
-<object><noscript><p>phpMyVisites | Open source web analytics
-<img src="http://st.free.fr/phpmyvisites.php" alt="Statistics" style="border:0" />
-</p></noscript></object></a>
-<!-- /phpmyvisites -->
+const teinte = e => e.classList.toggle("rouge", $("carte").value[0] % 2 === 0);
+$("carte").onchange = () => teinte($("carte"));
 
+// Effectif affiché = code de la carte à couper sous le jeu
+// (position 52 : code de la carte à amener sur le dessus)
+const effectif = (carte,pos) => jeu[(jeu.indexOf(carte) - pos + (pos === 52 ? 53 : 52)) % 52];
+
+$("ok").onclick = () => {
+  const carte = +$("carte").value, pos = +$("pos").value;
+  const x = effectif(carte,pos), p = x/N, z = 1.96;
+  const s = String(carte), nom = noms[+s.slice(1)-1] + " de " + familles[+s[0]-1][0];
+  $("titre").textContent = nom[0].toUpperCase()+nom.slice(1)+", position "+pos;
+  teinte($("titre"));
+  $("taux").textContent = fr(100*p,3)+" %";
+  $("phrase").textContent = x+" personnes sur 10 237 ont choisi cette même combinaison.";
+  const c = (p+z*z/(2*N))/(1+z*z/N);
+  const m = z*Math.sqrt(p*(1-p)/N+z*z/(4*N*N))/(1+z*z/N);
+  $("ic").textContent = "Intervalle de confiance à 95 % : de "+fr(100*(c-m),2)+" % à "+fr(100*(c+m),2)+" %";
+
+  const debut = Math.min(Math.max(pos-3,1),46);
+  const lignes = [...Array(7)].map((_,i) => [debut+i, effectif(carte,debut+i)]);
+  const max = Math.max(...lignes.map(l => l[1]));
+  $("graph").innerHTML = lignes.map(([n,v]) =>
+    `<tr class="${n===pos?"choisi":""}"><td>Position ${n}</td><td><i style="width:${100*v/max}%"></i></td><td>${v}</td></tr>`).join("");
+
+  $("saisie").hidden = true;
+  $("resultat").hidden = false;
+  scrollTo(0,0);
+};
+$("retour").onclick = () => { $("resultat").hidden = true; $("saisie").hidden = false; };
+</script>
 </body>
-
 </html>
